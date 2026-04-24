@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR Finance Pro - Updated</title>
+
+<style>
+:root {
+  --primary: #00d4ff;
+  --secondary: #7b2ff7;
+  --income: #00ff99;
+  --expense: #ff4d4d;
+  --borrow: #ffcc00;
+  --bg: #0a0f1f;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: white;
+  padding-bottom: 50px;
+}
+
+/* SPLASH */
+#splash {
+  position: fixed;
+  width: 100%; height: 100%;
+  background: #0a0f1f;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 50px; font-weight: bold;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text; color: transparent;
+  animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px var(--primary); }
+  to { text-shadow: 0 0 20px var(--secondary); }
+}
+
+.container { max-width: 500px; margin: auto; padding: 15px; }
+
+/* CARDS */
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  margin-top: 15px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* HIGHLIGHTED ACCOUNT SETUP CARD */
+.highlight-card {
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+  background: rgba(0, 212, 255, 0.05);
+}
+
+h3 { margin-top: 0; font-size: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+
+/* DASHBOARD GRID */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; text-align: center; }
+.stat b { font-size: 18px; display: block; margin-top: 5px; }
+
+/* INPUTS */
+input, select, button {
+  width: 100%; padding: 12px; margin-top: 10px;
+  border: none; border-radius: 10px;
+  background: rgba(255,255,255,0.1); color: white;
+  box-sizing: border-box;
+  outline: none;
+}
+
+input:focus { background: rgba(255,255,255,0.2); border: 1px solid var(--primary); }
+
+button {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  font-weight: bold; cursor: pointer; transition: 0.3s;
+}
+
+button:active { transform: scale(0.98); }
+
+/* GRAPH SYSTEM */
+.graph-container { margin-top: 15px; }
+.graph-item { margin-bottom: 12px; }
+.graph-info { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.bar-bg { background: rgba(255,255,255,0.1); height: 10px; border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0%; transition: width 0.8s ease; }
+
+/* LIST ROW */
+.row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.del-btn { width: auto; padding: 5px 10px; margin: 0; background: #ff4d4d; font-size: 10px; }
+
+.income { color: var(--income); }
+.expense { color: var(--expense); }
+.borrow { color: var(--borrow); }
+
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="logo">AR</div>
+  <p>Finance Tracking System</p>
+</div>
+
+<div class="container" id="app" style="display:none">
+
+  <div class="card">
+    <h3>📊 Overview</h3>
+    <div class="stat" style="margin-bottom:10px; background: rgba(0,212,255,0.15);">
+      Net Total Balance: <b id="total" style="font-size:26px">0</b>
+    </div>
+    <div class="grid">
+      <div class="stat">Income <b class="income" id="income">0</b></div>
+      <div class="stat">Expense <b class="expense" id="expense">0</b></div>
+      <div class="stat">Borrow <b class="borrow" id="borrow">0</b></div>
+      <div class="stat">Bank <b style="color:var(--primary)" id="bank">0</b></div>
+      <div class="stat">DPS <b style="color:var(--secondary)" id="dps">0</b></div>
+      <div class="stat">Limit <b id="target">0</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📈 Analytics Graph</h3>
+    <div class="graph-container">
+      <div class="graph-item">
+        <div class="graph-info"><span>Income</span><span id="v1">0</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="g1" style="background:var(--income)"></div></div>
+      </div>
+      <div class="graph-item">
+        <div class="graph-info"><span>Expense</span><span id="v2">0</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="g2" style="background:var(--expense)"></div></div>
+      </div>
+      <div class="graph-item">
+        <div class="graph-info"><span>Borrow</span><span id="v3">0</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="g3" style="background:var(--borrow)"></div></div>
+      </div>
+      <div class="graph-item">
+        <div class="graph-info"><span>Bank</span><span id="v4">0</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="g4" style="background:var(--primary)"></div></div>
+      </div>
+      <div class="graph-item">
+        <div class="graph-info"><span>DPS</span><span id="v5">0</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="g5" style="background:var(--secondary)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card highlight-card">
+    <h3 style="color: var(--primary); border-color: var(--primary);">🏦 Account Setup (Settings)</h3>
+    <p style="font-size: 11px; opacity: 0.8; margin: 5px 0;">Enter your bank, dps, and target limits here:</p>
+    <input type="number" id="bankInput" placeholder="Current Bank Balance">
+    <input type="number" id="dpsInput" placeholder="Total DPS Value">
+    <input type="number" id="targetInput" placeholder="Monthly Expense Target">
+    <button onclick="saveFinance()">Save Account Data</button>
+  </div>
+
+  <div class="card">
+    <h3>➕ New Transaction</h3>
+    <input type="date" id="date">
+    <select id="type">
+      <option value="income">Income (+)</option>
+      <option value="expense">Expense (-)</option>
+      <option value="borrow">Borrow (!)</option>
+    </select>
+    <select id="category">
+      <option>Salary</option>
+      <option>Grocery</option>
+      <option>Travel</option>
+      <option>Shopping</option>
+      <option>Beverage</option>
+      <option>Rent</option>
+      <option>Others</option>
+    </select>
+    <input type="number" id="amount" placeholder="Enter Amount">
+    <button onclick="add()">Add Now</button>
+  </div>
+
+  <div class="card">
+    <h3>📋 Recent Records</h3>
+    <div id="list"></div>
+  </div>
+
+  <button onclick="share()" style="margin-top:20px; background:none; border:1px solid #555;">📤 Share Report</button>
+
+</div>
+
+<script>
+// Data Loading
+let data = JSON.parse(localStorage.getItem("data")) || [];
+let finance = JSON.parse(localStorage.getItem("finance")) || {bank:0, dps:0, target:0};
+
+// Splash Delay
+setTimeout(()=>{
+  document.getElementById("splash").style.display="none";
+  document.getElementById("app").style.display="block";
+  
+  // Set initial values in inputs
+  document.getElementById("bankInput").value = finance.bank || 0;
+  document.getElementById("dpsInput").value = finance.dps || 0;
+  document.getElementById("targetInput").value = finance.target || 0;
+  
+  render();
+}, 1500);
+
+// Fix: Direct Save Function
+function saveFinance() {
+  const b = document.getElementById("bankInput").value;
+  const d = document.getElementById("dpsInput").value;
+  const t = document.getElementById("targetInput").value;
+
+  finance = {
+    bank: parseFloat(b) || 0,
+    dps: parseFloat(d) || 0,
+    target: parseFloat(t) || 0
+  };
+
+  localStorage.setItem("finance", JSON.stringify(finance));
+  render();
+  alert("Account data updated successfully!");
+}
+
+function add() {
+  let amt = +document.getElementById("amount").value;
+  if(!amt) { alert("Please enter amount"); return; }
+
+  let obj = {
+    id: Date.now(),
+    date: document.getElementById("date").value || new Date().toLocaleDateString(),
+    type: document.getElementById("type").value,
+    category: document.getElementById("category").value,
+    amount: amt
+  };
+
+  data.push(obj);
+  localStorage.setItem("data", JSON.stringify(data));
+  document.getElementById("amount").value = "";
+  render();
+}
+
+function deleteItem(id) {
+  data = data.filter(i => i.id !== id);
+  localStorage.setItem("data", JSON.stringify(data));
+  render();
+}
+
+function render() {
+  let income=0, expense=0, borrow=0;
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  // Calculate totals
+  data.forEach(d => {
+    if(d.type === "income") income += d.amount;
+    if(d.type === "expense") expense += d.amount;
+    if(d.type === "borrow") borrow += d.amount;
+  });
+
+  // Display List (Latest first)
+  data.slice().reverse().forEach(d => {
+    list.innerHTML += `
+      <div class="row">
+        <div style="flex:1">
+          <div style="font-size:14px">${d.category}</div>
+          <small style="opacity:0.5">${d.date}</small>
+        </div>
+        <div class="${d.type}" style="font-weight:bold; margin-right:10px">${d.type=='income'?'+':'-'}${d.amount}</div>
+        <button class="del-btn" onclick="deleteItem(${d.id})">Del</button>
+      </div>
+    `;
+  });
+
+  // Update UI Stats
+  document.getElementById("income").innerText = income;
+  document.getElementById("expense").innerText = expense;
+  document.getElementById("borrow").innerText = borrow;
+  document.getElementById("total").innerText = (income - expense);
+  
+  // Update from finance object
+  document.getElementById("bank").innerText = finance.bank;
+  document.getElementById("dps").innerText = finance.dps;
+  document.getElementById("target").innerText = finance.target;
+
+  drawGraph(income, expense, borrow, finance.bank, finance.dps);
+
+  // Warning check
+  if(finance.target > 0 && expense > finance.target) {
+    alert("⚠️ Warning: You crossed your monthly budget!");
+  }
+}
+
+function drawGraph(i, e, b, bank, dps) {
+  let max = Math.max(i, e, b, bank, dps, 100);
+
+  const setBar = (id, valId, val) => {
+    let p = (val / max * 100);
+    document.getElementById(id).style.width = p + "%";
+    document.getElementById(valId).innerText = val;
+  };
+
+  setBar("g1", "v1", i);
+  setBar("g2", "v2", e);
+  setBar("g3", "v3", b);
+  setBar("g4", "v4", bank);
+  setBar("g5", "v5", dps);
+}
+
+function share() {
+  let txt = `AR Finance Report\nTotal: ${document.getElementById("total").innerText}\nIncome: ${document.getElementById("income").innerText}\nExpense: ${document.getElementById("expense").innerText}`;
+  navigator.clipboard.writeText(txt);
+  alert("Report Copied!");
+}
+</script>
+
+</body>
+</html>
